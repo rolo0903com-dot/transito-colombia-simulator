@@ -63,6 +63,10 @@ jobs:
             sed -i '/^keystore\/debug=/d; /^keystore\/debug_user=/d; /^keystore\/debug_password=/d' export_presets.cfg
             printf 'keystore/debug="debug.keystore"\nkeystore/debug_user="androiddebugkey"\nkeystore/debug_password="android"\n' >> export_presets.cfg
           fi
+                 echo "=== CONTENIDO DE EXPORT_PRESETS ==="
+          cat export_presets.cfg
+          mkdir -p "$HOME/.config/godot"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/debug_keystore = "%s/source/Transito_Colombia_Simulator_0_2/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$ANDROID_HOME" "$GITHUB_WORKSPACE" > "$HOME/.config/godot/editor_settings-4.2.tres"
           
       - name: Crear APK
         run: |
