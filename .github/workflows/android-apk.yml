@@ -58,3 +58,22 @@ jobs:
         with:
           name: Transito-Colombia-Simulator-APK
           path: source/Transito_Colombia_Simulator_0_2/build/Transito_Colombia_Simulator.apk
+      - name: Generar debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+          PRESET_FILE="source/Transito_Colombia_Simulator_0_2/export_presets.cfg"
+          if [ -f "$PRESET_FILE" ]; then
+            sed -i '/^keystore\/debug=/d; /^keystore\/debug_user=/d; /^keystore\/debug_password=/d' "$PRESET_FILE"
+            printf '\nkeystore/debug="%s/.android/debug.keystore"\nkeystore/debug_user="androiddebugkey"\nkeystore/debug_password="android"\n' "$HOME" >> "$PRESET_FILE"
+          fi
+          
