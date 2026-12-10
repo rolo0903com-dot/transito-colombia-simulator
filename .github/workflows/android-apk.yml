@@ -21,7 +21,7 @@ jobs:
           java-version: '17'
 
       - name: Preparar Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
       - name: Instalar componentes Android
         run: |
@@ -42,15 +42,14 @@ jobs:
           unzip -q Godot_v4.2.2-stable_export_templates.tpz -d /tmp/templates
           cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.2.2.stable/"
 
-      - name: Importar proyecto
+      - name: Generar debug keystore y asegurar preset Android
         run: |
-          cd source/Transito_Colombia_Simulator_0_2
-          godot --headless --editor --path . --quit
-      - name: Generar debug keystore
-        run: |
-          cd source/Transito_Colombia_Simulator_0_2
+          PROJECT_DIR="$GITHUB_WORKSPACE/source/Transito_Colombia_Simulator_0_2"
+          KEYSTORE_PATH="$HOME/.android/debug.keystore"
+
+          mkdir -p "$HOME/.android" "$PROJECT_DIR/build"
           keytool -genkeypair -v \
-            -keystore debug.keystore \
+            -keystore "$KEYSTORE_PATH" \
             -storepass android \
             -alias androiddebugkey \
             -keypass android \
@@ -59,19 +58,47 @@ jobs:
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
-          if [ -f "export_presets.cfg" ]; then
-            sed -i '/^keystore\/debug=/d; /^keystore\/debug_user=/d; /^keystore\/debug_password=/d' export_presets.cfg
-            printf 'keystore/debug="debug.keystore"\nkeystore/debug_user="androiddebugkey"\nkeystore/debug_password="android"\n' >> export_presets.cfg
-          fi
-                 echo "=== CONTENIDO DE EXPORT_PRESETS ==="
-          cat export_presets.cfg
-          mkdir -p "$HOME/.config/godot"
-          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/debug_keystore = "%s/source/Transito_Colombia_Simulator_0_2/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$ANDROID_HOME" "$GITHUB_WORKSPACE" > "$HOME/.config/godot/editor_settings-4.2.tres"
-          
-      - name: Crear APK
+          cat << 'EOF' > "$PROJECT_DIR/export_presets.cfg"
+[preset.0]
+
+name="Android"
+platform="Android"
+runnable=true
+dedicated_server=false
+custom_features=""
+export_filter="all_resources"
+include_filter=""
+exclude_filter=""
+export_path="build/Transito_Colombia_Simulator.apk"
+encryption_include_filters=""
+encryption_exclude_filters=""
+encrypt_pck=false
+encrypt_directory=false
+
+[preset.0.options]
+
+custom_template/debug=""
+custom_template/release=""
+package/unique_name="com.transito.colombiasimulator"
+package/name="Transito Colombia Simulator"
+architectures/arm64-v8a=true
+architectures/armeabi-v7a=false
+architectures/x86_64=false
+architectures/x86=false
+EOF
+
+      - name: Importar proyecto
         run: |
-          cd source/Transito_Colombia_Simulator_0_2
-          mkdir -p build
+          cd "$GITHUB_WORKSPACE/source/Transito_Colombia_Simulator_0_2"
+          godot --headless --editor --path . --quit
+
+      - name: Crear APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          cd "$GITHUB_WORKSPACE/source/Transito_Colombia_Simulator_0_2"
           godot --headless --path . --export-debug "Android" build/Transito_Colombia_Simulator.apk
 
       - name: Guardar APK
@@ -79,4 +106,4 @@ jobs:
         with:
           name: Transito-Colombia-Simulator-APK
           path: source/Transito_Colombia_Simulator_0_2/build/Transito_Colombia_Simulator.apk
-      
+          
