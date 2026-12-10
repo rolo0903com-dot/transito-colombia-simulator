@@ -1,0 +1,60 @@
+name: Crear APK Android
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Descomprimir el juego
+        run: |
+          unzip -q Transito_Colombia_Simulator_0_2_paquete_corregido.zip -d source
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar componentes Android
+        run: |
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          yes | sdkmanager --licenses
+
+      - name: Instalar Godot
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.2.2-stable/Godot_v4.2.2-stable_linux.x86_64.zip
+          unzip -q Godot_v4.2.2-stable_linux.x86_64.zip
+          chmod +x Godot_v4.2.2-stable_linux.x86_64
+          sudo mv Godot_v4.2.2-stable_linux.x86_64 /usr/local/bin/godot
+
+      - name: Instalar plantillas
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.2.2.stable"
+          wget -q https://github.com/godotengine/godot/releases/download/4.2.2-stable/Godot_v4.2.2-stable_export_templates.tpz
+          unzip -q Godot_v4.2.2-stable_export_templates.tpz -d /tmp/templates
+          cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.2.2.stable/"
+
+      - name: Importar proyecto
+        run: |
+          cd source/Transito_Colombia_Simulator_0_2
+          godot --headless --editor --path . --quit
+
+      - name: Crear APK
+        run: |
+          cd source/Transito_Colombia_Simulator_0_2
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/Transito_Colombia_Simulator.apk
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Transito-Colombia-Simulator-APK
+          path: source/Transito_Colombia_Simulator_0_2/build/Transito_Colombia_Simulator.apk
