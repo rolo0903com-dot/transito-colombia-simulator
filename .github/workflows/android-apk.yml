@@ -53,46 +53,10 @@ jobs:
       - name: Configurar firma y preset Android
         run: |
           PROJECT_DIR="$GITHUB_WORKSPACE/source/Transito_Colombia_Simulator_0_2"
-          KEYSTORE_PATH="$HOME/.android/debug.keystore"
-          JAVA_BIN_DIR="$(dirname "$(readlink -f "$(which java)")")"
-          JAVA_HOME_DIR="$(dirname "$JAVA_BIN_DIR")"
-          SETTINGS_FILE="$HOME/.config/godot/editor_settings-4.2.tres"
-          PRESET_FILE="$PROJECT_DIR/export_presets.cfg"
-          mkdir -p "$HOME/.android" "$PROJECT_DIR/build" "$HOME/.config/godot"
-          keytool -genkeypair -v -keystore "$KEYSTORE_PATH" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          echo '[preset.0]' > "$PRESET_FILE"
-          echo 'name="Android"' >> "$PRESET_FILE"
-          echo 'platform="Android"' >> "$PRESET_FILE"
-          echo 'runnable=true' >> "$PRESET_FILE"
-          echo 'dedicated_server=false' >> "$PRESET_FILE"
-          echo 'custom_features=""' >> "$PRESET_FILE"
-          echo 'export_filter="all_resources"' >> "$PRESET_FILE"
-          echo 'include_filter=""' >> "$PRESET_FILE"
-          echo 'exclude_filter=""' >> "$PRESET_FILE"
-          echo 'export_path="build/Transito_Colombia_Simulator.apk"' >> "$PRESET_FILE"
-          echo 'encryption_include_filters=""' >> "$PRESET_FILE"
-          echo 'encryption_exclude_filters=""' >> "$PRESET_FILE"
-          echo 'encrypt_pck=false' >> "$PRESET_FILE"
-          echo 'encrypt_directory=false' >> "$PRESET_FILE"
-          echo '[preset.0.options]' >> "$PRESET_FILE"
-          echo 'custom_template/debug=""' >> "$PRESET_FILE"
-          echo 'custom_template/release=""' >> "$PRESET_FILE"
-          echo 'package/unique_name="com.transito.colombiasimulator"' >> "$PRESET_FILE"
-          echo 'package/name="Transito Colombia Simulator"' >> "$PRESET_FILE"
-          echo 'architectures/arm64-v8a=true' >> "$PRESET_FILE"
-          echo 'architectures/armeabi-v7a=false' >> "$PRESET_FILE"
-          echo 'architectures/x86_64=false' >> "$PRESET_FILE"
-          echo 'architectures/x86=false' >> "$PRESET_FILE"
-          echo "keystore/debug=\"$KEYSTORE_PATH\"" >> "$PRESET_FILE"
-          echo 'keystore/debug_user="androiddebugkey"' >> "$PRESET_FILE"
-          echo 'keystore/debug_password="android"' >> "$PRESET_FILE"
-          echo '[gd_resource type="EditorSettings" format=3]' > "$SETTINGS_FILE"
-          echo '[resource]' >> "$SETTINGS_FILE"
-          echo "export/android/android_sdk_path = \"$ANDROID_HOME\"" >> "$SETTINGS_FILE"
-          echo "export/android/java_sdk_path = \"$JAVA_HOME_DIR\"" >> "$SETTINGS_FILE"
-          echo "export/android/debug_keystore = \"$KEYSTORE_PATH\"" >> "$SETTINGS_FILE"
-          echo 'export/android/debug_keystore_user = "androiddebugkey"' >> "$SETTINGS_FILE"
-          echo 'export/android/debug_keystore_pass = "android"' >> "$SETTINGS_FILE"
+          mkdir -p "$PROJECT_DIR/build" "$HOME/.config/godot"
+          keytool -genkeypair -v -keystore "$PROJECT_DIR/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          printf '%s\n' '[preset.0]' '' 'name="Android"' 'platform="Android"' 'runnable=true' 'dedicated_server=false' 'custom_features=""' 'export_filter="all_resources"' 'include_filter=""' 'exclude_filter=""' 'export_path="build/Transito_Colombia_Simulator.apk"' 'encryption_include_filters=""' 'encryption_exclude_filters=""' 'encrypt_pck=false' 'encrypt_directory=false' '' '[preset.0.options]' '' 'custom_template/debug=""' 'custom_template/release=""' 'gradle_build/use_gradle_build=false' 'package/unique_name="com.transito.colombiasimulator"' 'package/name="Transito Colombia Simulator"' 'architectures/arm64-v8a=true' 'architectures/armeabi-v7a=false' 'architectures/x86_64=false' 'architectures/x86=false' 'keystore/debug="debug.keystore"' 'keystore/debug_user="androiddebugkey"' 'keystore/debug_password="android"' > "$PROJECT_DIR/export_presets.cfg"
+          printf '%s\n' '[gd_resource type="EditorSettings" format=3]' '' '[resource]' "export/android/android_sdk_path = \"$ANDROID_HOME\"" 'export/android/debug_keystore = "debug.keystore"' 'export/android/debug_keystore_user = "androiddebugkey"' 'export/android/debug_keystore_pass = "android"' > "$HOME/.config/godot/editor_settings-4.2.tres"
 
       - name: Importar proyecto
         run: |
@@ -101,7 +65,7 @@ jobs:
 
       - name: Crear APK
         env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/work/transito-colombia-simulator/transito-colombia-simulator/source/Transito_Colombia_Simulator_0_2/debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
