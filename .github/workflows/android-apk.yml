@@ -144,4 +144,3 @@ with open(editor_settings_path, "w", encoding="utf-8") as f:
         with:
           name: Transito-Colombia-Simulator-APK
           path: source/Transito_Colombia_Simulator_0_2/build/Transito_Colombia_Simulator.apk
-          
